@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ㄚ昇烤鵝烤鴨｜老闆後台</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-stone-900 min-h-screen flex items-center justify-center text-white">
+
+<div class="bg-stone-800 rounded-2xl p-8 w-full max-w-md shadow-xl">
+<h1 class="text-2xl font-bold text-amber-400 mb-6 text-center">老闆管理後台</h1>
+
+<div id="loginBox">
+<input id="account" class="w-full p-3 rounded-lg text-black mb-3" placeholder="帳號">
+<input id="password" type="password" class="w-full p-3 rounded-lg text-black mb-4" placeholder="密碼">
+<button onclick="login()" class="w-full bg-amber-500 text-black font-bold py-3 rounded-lg">登入</button>
+<p id="msg" class="mt-3 text-red-300"></p>
+</div>
+
+<div id="adminBox" class="hidden">
+<h2 class="text-xl font-bold mb-4">管理功能</h2>
+<ul class="space-y-3">
+<li class="bg-stone-700 p-3 rounded-lg">📦 查看訂單</li>
+<li class="bg-stone-700 p-3 rounded-lg">🎟️ 抽獎管理</li>
+<li class="bg-stone-700 p-3 rounded-lg">📅 擺攤日期管理</li>
+</ul>
+</div>
+</div>
+
+<script>
+// 初版登入框架，正式版建議接 Firebase/Supabase 驗證
+function login(){
+ const user=document.getElementById('account').value;
+ const pass=document.getElementById('password').value;
+ if(user==='boss' && pass==='CHANGE_ME'){
+  document.getElementById('loginBox').classList.add('hidden');
+  document.getElementById('adminBox').classList.remove('hidden');
+ }else{
+  document.getElementById('msg').innerText='帳號或密碼錯誤';
+ }
+}
+</script>
+</body>
+</html>
