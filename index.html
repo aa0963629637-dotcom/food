@@ -256,9 +256,7 @@
                         解鎖進入後台
                     </button>
                 </div>
-                <p class="text-xs text-amber-700 mt-4 bg-amber-50 py-1.5 px-3 rounded-lg inline-block">
-                    💡 測試預設密碼為：<span class="font-mono font-bold">8888</span>（進入後可修改）
-                </p>
+              
             </div>
 
             <!-- 解鎖後的後台主內容 -->
@@ -844,7 +842,7 @@
             schedules: JSON.parse(localStorage.getItem(STORAGE_KEYS.SCHEDULES)) || DEFAULT_SCHEDULES,
             menu: JSON.parse(localStorage.getItem(STORAGE_KEYS.MENU)) || DEFAULT_MENU,
             orders: JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS)) || getInitialSampleOrders(),
-            adminPassword: localStorage.getItem(STORAGE_KEYS.PASSWORD) || '8888',
+            adminPassword: localStorage.getItem(STORAGE_KEYS.PASSWORD) || '29642383',
             timeConfig: JSON.parse(localStorage.getItem(STORAGE_KEYS.TIME_CONFIG)) || { ...DEFAULT_TIME_CONFIG },
             isAdminUnlocked: false,
             // 前台選擇狀態
