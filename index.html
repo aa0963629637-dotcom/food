@@ -1,0 +1,2061 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ㄚ昇烤鵝烤鴨餐車｜線上預購 & 月底抽獎</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 Google Fonts: Noto Sans TC -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- 載入 Font Awesome 圖示 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 載入 Tone.js 用於抽獎音效（無外部音檔依賴） -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        roast: {
+                            red: '#9B1C1C',      // 脆皮烤鴨暖紅
+                            dark: '#1C1917',     // 炭火深褐黑
+                            gold: '#D97706',     // 焦糖琥珀金
+                            lightGold: '#FEF3C7',// 暖金底色
+                            cream: '#FFFBEB',    // 米白暖紙色
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FFFBEB;
+            color: #1C1917;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* 抽獎滾動動畫效果 */
+        @keyframes pulseGold {
+            0%, 100% { box-shadow: 0 0 15px rgba(217, 119, 6, 0.5); }
+            50% { box-shadow: 0 0 30px rgba(217, 119, 6, 0.9); }
+        }
+        .slot-glow {
+            animation: pulseGold 1.5s infinite;
+        }
+        /* 隱藏捲軸但保留功能 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col pb-28 md:pb-12">
+
+    <!-- 頂部品牌視覺區塊 -->
+    <header class="bg-gradient-to-br from-roast-dark via-stone-900 to-roast-red text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-3xl mx-auto px-4 pt-4 pb-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-300 flex items-center justify-center text-roast-dark font-black text-xl shadow-md border-2 border-white/30">
+                        鴨
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-black tracking-wide text-amber-300">ㄚ昇烤鵝烤鴨餐車</h1>
+                        <p class="text-xs text-stone-300">雙北 ⇄ 桃園 巡迴現烤・熟客線上預購</p>
+                    </div>
+                </div>
+                <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                    <i class="fa-solid fa-fire-flame-curved mr-1.5 text-amber-400"></i>每日新鮮現烤
+                </span>
+            </div>
+
+            <!-- 頂部切換頁籤 (Tab) -->
+            <div class="grid grid-cols-2 gap-2 mt-4 bg-black/40 p-1 rounded-xl">
+                <button id="tab-order" onclick="switchTab('order')" class="py-2.5 px-3 rounded-lg text-sm font-bold transition-all flex items-center justify-center bg-gradient-to-r from-amber-500 to-amber-600 text-stone-950 shadow">
+                    <i class="fa-solid fa-utensils mr-2"></i>我要預購點餐
+                </button>
+                <button id="tab-admin" onclick="switchTab('admin')" class="py-2.5 px-3 rounded-lg text-sm font-bold transition-all flex items-center justify-center text-stone-300 hover:text-white">
+                    <i class="fa-solid fa-trophy mr-2 text-amber-400"></i>老闆後台／月底抽獎
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 醒目抽獎活動橫幅 -->
+    <div class="bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-stone-950 px-4 py-2.5 shadow-sm border-b border-amber-600/20">
+        <div class="max-w-3xl mx-auto flex items-center justify-center text-center text-xs sm:text-sm font-extrabold leading-snug">
+            <span>🔥 本月消費滿 1 次即獲 1 張抽獎券，買越多中獎率越高！月底社群抽出 3 位幸運兒免費吃【招牌半鴨兩吃】！</span>
+        </div>
+    </div>
+
+    <!-- 主內容區 -->
+    <main class="flex-grow max-w-3xl w-full mx-auto px-4 pt-5 space-y-6">
+
+        <!-- ========================================== -->
+        <!-- 前台：「我要預購點餐」介面                    -->
+        <!-- ========================================== -->
+        <section id="view-order" class="space-y-6">
+
+            <!-- 新增：整月巡迴擺攤行事曆 / 場次總覽 -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-amber-300/90">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center space-x-2">
+                        <span class="w-8 h-8 rounded-xl bg-amber-100 text-roast-red font-black text-base flex items-center justify-center border border-amber-300">
+                            <i class="fa-regular fa-calendar-days"></i>
+                        </span>
+                        <div>
+                            <h2 class="text-base sm:text-lg font-extrabold text-stone-800">整月巡迴擺攤行事曆</h2>
+                            <p class="text-xs text-stone-500">點擊「可預購」場次可快速帶入下方點餐</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-1.5">
+                        <select id="schedule-month-select" onchange="renderScheduleBoard()" class="px-3 py-1.5 rounded-xl border border-amber-300 bg-amber-50 font-bold text-stone-800 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            <!-- 由 JS 動態填入月份 -->
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 狀態圖例說明 -->
+                <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold mb-3 pb-2.5 border-b border-stone-100">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">● 可預購（點擊快速選取）</span>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">● 即將開放</span>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-stone-100 text-stone-500">● 已結束 / 公休</span>
+                </div>
+
+                <!-- 整月巡迴場次清單 -->
+                <div id="monthly-schedule-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[340px] overflow-y-auto pr-1">
+                    <!-- 由 JS 動態渲染整月巡迴場次 -->
+                </div>
+            </div>
+
+            <!-- 步驟一：選擇擺攤場次與取餐時間 -->
+            <div id="step-1-box" class="bg-white rounded-2xl p-5 shadow-sm border border-amber-200/80 scroll-mt-28">
+                <div class="flex items-center space-x-2 mb-4">
+                    <span class="w-7 h-7 rounded-full bg-roast-red text-white font-bold text-sm flex items-center justify-center">1</span>
+                    <h2 class="text-lg font-extrabold text-stone-800">選擇擺攤場次與取餐時間</h2>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label for="location-select-dropdown" class="block text-sm font-bold text-stone-700 mb-2">📍 選擇取餐場次（雙北／桃園巡迴點，已同步上方行事曆）</label>
+                        <select id="location-select-dropdown" onchange="selectLocationById(this.value)"
+                            class="w-full px-3.5 py-3 rounded-xl border-2 border-roast-red/40 bg-amber-50/40 text-stone-900 font-bold text-sm sm:text-base mb-3 focus:outline-none focus:ring-2 focus:ring-roast-red">
+                            <!-- 由 JS 動態同步可預購場次 -->
+                        </select>
+                        <div id="location-options" class="grid grid-cols-1 gap-2 max-h-60 overflow-y-auto pr-1">
+                            <!-- 由 JS 動態渲染可預購場次卡片 -->
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="block text-sm font-bold text-stone-700">⏰ 預計取餐時段（每 15 分鐘一梯次）</label>
+                            <span id="time-slot-type-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">平日營業時間</span>
+                        </div>
+                        <div id="time-options" class="grid grid-cols-4 sm:grid-cols-6 gap-2 max-h-48 overflow-y-auto pr-1">
+                            <!-- 由 JS 動態渲染時間按鈕 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 步驟二：選擇美味餐點 -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-amber-200/80">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center space-x-2">
+                        <span class="w-7 h-7 rounded-full bg-roast-red text-white font-bold text-sm flex items-center justify-center">2</span>
+                        <h2 class="text-lg font-extrabold text-stone-800">選擇美味烤鴨／烤鵝</h2>
+                    </div>
+                    <span class="text-xs font-bold text-amber-700 bg-amber-100 px-2.5 py-1 rounded-full">現烤限量・建議提前預訂</span>
+                </div>
+
+                <div id="menu-list" class="divide-y divide-stone-100">
+                    <!-- 由 JS 動態渲染菜單 -->
+                </div>
+            </div>
+
+            <!-- 步驟三：口味調整與熟客抽獎資料 -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-amber-200/80">
+                <div class="flex items-center space-x-2 mb-4">
+                    <span class="w-7 h-7 rounded-full bg-roast-red text-white font-bold text-sm flex items-center justify-center">3</span>
+                    <h2 class="text-lg font-extrabold text-stone-800">口味調整 & 熟客抽獎登記</h2>
+                </div>
+
+                <div class="space-y-5">
+                    <!-- 辣度單選 -->
+                    <div>
+                        <label class="block text-sm font-bold text-stone-700 mb-2">🌶️ 炒鴨架辣度調整</label>
+                        <div id="spice-options" class="grid grid-cols-3 sm:grid-cols-5 gap-2">
+                            <!-- 由 JS 動態渲染辣度按鈕 -->
+                        </div>
+                    </div>
+
+                    <!-- 抽獎登記必填欄位 -->
+                    <div class="bg-amber-50/80 rounded-xl p-4 border border-amber-200 space-y-4">
+                        <div class="flex items-center text-amber-800 text-xs font-bold">
+                            <i class="fa-solid fa-ticket mr-1.5 text-amber-600 text-base"></i>
+                            請務必填寫正確資料，系統將自動為您登錄本月抽獎券！
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="input-nickname" class="block text-sm font-bold text-stone-800 mb-1">
+                                    LINE 社群顯示暱稱 <span class="text-red-600">*</span>
+                                </label>
+                                <input type="text" id="input-nickname" placeholder="例如：板橋陳小姐 / 阿明"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-stone-900 font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            </div>
+
+                            <div>
+                                <label for="input-phone" class="block text-sm font-bold text-stone-800 mb-1">
+                                    手機號碼後三碼 <span class="text-red-600">*</span>
+                                </label>
+                                <input type="tel" id="input-phone" maxlength="3" placeholder="例如：888"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-stone-900 font-medium tracking-widest focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="input-note" class="block text-sm font-bold text-stone-700 mb-1">
+                                備註事項（選填）
+                            </label>
+                            <input type="text" id="input-note" placeholder="例如：九層塔多一點、不要洋蔥、鴨架切小塊"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 bg-white text-stone-900 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 後台：「老闆管理後台／月底抽獎」介面          -->
+        <!-- ========================================== -->
+        <section id="view-admin" class="hidden space-y-6">
+
+            <!-- 密碼鎖定畫面 -->
+            <div id="admin-lock-screen" class="bg-white rounded-2xl p-6 sm:p-8 shadow-md border border-amber-200 text-center max-w-md mx-auto my-6">
+                <div class="w-16 h-16 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-4 text-2xl">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <h2 class="text-xl font-black text-stone-800 mb-1">老闆管理後台驗證</h2>
+                <p class="text-xs text-stone-500 mb-5">請輸入管理密碼以查看營收統計與執行月底抽獎</p>
+
+                <div class="space-y-3">
+                    <input type="password" id="admin-password-input" placeholder="請輸入密碼"
+                        onkeypress="if(event.key === 'Enter') unlockAdmin()"
+                        class="w-full px-4 py-3 text-center text-lg tracking-widest font-bold rounded-xl border border-stone-300 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <button onclick="unlockAdmin()" class="w-full py-3 rounded-xl bg-gradient-to-r from-roast-red to-red-800 text-white font-bold shadow hover:opacity-95 transition">
+                        解鎖進入後台
+                    </button>
+                </div>
+                <p class="text-xs text-amber-700 mt-4 bg-amber-50 py-1.5 px-3 rounded-lg inline-block">
+                    💡 測試預設密碼為：<span class="font-mono font-bold">8888</span>（進入後可修改）
+                </p>
+            </div>
+
+            <!-- 解鎖後的後台主內容 -->
+            <div id="admin-dashboard" class="hidden space-y-6">
+
+                <!-- 頂部月份篩選與操作列 -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center space-x-2">
+                        <label for="month-filter" class="text-sm font-bold text-stone-700">📅 統計月份：</label>
+                        <select id="month-filter" onchange="renderAdminDashboard()" class="px-3 py-2 rounded-xl border border-stone-300 bg-amber-50 font-bold text-stone-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            <!-- 由 JS 動態產生月份 -->
+                        </select>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="exportCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center">
+                            <i class="fa-solid fa-file-excel mr-1.5"></i>匯出本月 Excel (CSV)
+                        </button>
+                        <button onclick="lockAdmin()" class="px-3 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-700 text-xs sm:text-sm font-bold transition">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4 張數據統計卡片 -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200">
+                        <p class="text-xs font-bold text-stone-500">本月總訂單數</p>
+                        <p id="stat-orders" class="text-2xl font-black text-stone-800 mt-1">0 <span class="text-xs font-normal">筆</span></p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200">
+                        <p class="text-xs font-bold text-stone-500">預估總營業額</p>
+                        <p id="stat-revenue" class="text-2xl font-black text-roast-red mt-1">$0</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-amber-50 to-amber-100 rounded-2xl p-4 shadow-sm border border-amber-300">
+                        <p class="text-xs font-bold text-amber-800">有效抽獎券總數</p>
+                        <p id="stat-tickets" class="text-2xl font-black text-amber-700 mt-1">0 <span class="text-xs font-normal">張</span></p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-200">
+                        <p class="text-xs font-bold text-stone-500">不重複熟客人數</p>
+                        <p id="stat-unique" class="text-2xl font-black text-stone-800 mt-1">0 <span class="text-xs font-normal">人</span></p>
+                    </div>
+                </div>
+
+                <!-- 後台子分頁導覽：抽獎與訂單總覽 vs 場次排程管理 vs 菜單密碼設定 -->
+                <div class="grid grid-cols-3 gap-2 bg-stone-200/80 p-1.5 rounded-2xl">
+                    <button id="subtab-lottery" onclick="switchAdminSubTab('lottery')" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-black bg-white text-roast-red shadow-xs transition">
+                        🎰 抽獎與訂單明細
+                    </button>
+                    <button id="subtab-schedule" onclick="switchAdminSubTab('schedule')" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold text-stone-600 hover:text-stone-900 transition">
+                        📅 場次排程管理
+                    </button>
+                    <button id="subtab-settings" onclick="switchAdminSubTab('settings')" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold text-stone-600 hover:text-stone-900 transition">
+                        ⚙️ 菜單與密碼
+                    </button>
+                </div>
+
+                <!-- 子頁面 A：月底抽獎機 + 抽獎資格統計 + 訂單明細 -->
+                <div id="admin-sub-lottery" class="space-y-6">
+
+                <!-- 月底自動抽獎機（互動動畫版） -->
+                <div class="bg-gradient-to-br from-stone-900 via-stone-800 to-roast-red rounded-3xl p-5 sm:p-6 text-white shadow-xl border-2 border-amber-400/50">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <div>
+                            <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-400 text-stone-950 text-xs font-black mb-1">月底熟客回饋</span>
+                            <h3 class="text-xl font-black text-amber-300 flex items-center">
+                                <i class="fa-solid fa-dharmachakra mr-2 animate-spin" style="animation-duration: 8s;"></i>月底幸運自動抽獎機
+                            </h3>
+                        </div>
+                        <p class="text-xs text-amber-100/90 bg-black/30 px-3 py-1.5 rounded-xl border border-white/10">
+                            💡 規則：1 筆訂單 = 1 張抽獎券，下單 3 次即有 3 倍中獎機會！
+                        </p>
+                    </div>
+
+                    <!-- 抽獎設定區 -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-black/30 p-4 rounded-2xl mb-5 border border-white/10">
+                        <div>
+                            <label class="block text-xs font-bold text-amber-200 mb-1">抽出得獎人數</label>
+                            <input type="number" id="draw-count" value="3" min="1" max="20"
+                                class="w-full px-3 py-2 rounded-xl bg-stone-800 border border-stone-600 text-white font-bold text-sm focus:outline-none focus:border-amber-400">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-amber-200 mb-1">抽獎獎項名稱</label>
+                            <input type="text" id="draw-prize" value="招牌半鴨兩吃一份（免費兌換）"
+                                class="w-full px-3 py-2 rounded-xl bg-stone-800 border border-stone-600 text-white font-bold text-sm focus:outline-none focus:border-amber-400">
+                        </div>
+                        <div class="sm:col-span-3 flex items-center space-x-2 pt-1">
+                            <input type="checkbox" id="exclude-duplicate-winners" checked class="w-4 h-4 rounded text-amber-500 focus:ring-0">
+                            <label for="exclude-duplicate-winners" class="text-xs text-stone-200">同一位熟客不重複中獎（一人最多中一獎，把機會留給其他群友）</label>
+                        </div>
+                    </div>
+
+                    <!-- 滾動顯示螢幕 -->
+                    <div id="slot-machine-display" class="bg-stone-950 rounded-2xl p-6 text-center border-2 border-amber-500/60 mb-5 relative overflow-hidden">
+                        <p class="text-xs text-stone-400 mb-1">目前獎池共有 <span id="pool-ticket-count" class="text-amber-400 font-bold">0</span> 張有效抽獎券</p>
+                        <div id="slot-rolling-text" class="text-2xl sm:text-3xl font-black text-amber-300 tracking-wider py-3 min-h-[3.5rem] flex items-center justify-center">
+                            準備好抽出本月幸運兒了嗎？
+                        </div>
+                    </div>
+
+                    <!-- 啟動抽獎按鈕 -->
+                    <button id="btn-start-draw" onclick="startLotteryDraw()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 hover:from-amber-300 hover:to-yellow-300 text-stone-950 font-black text-lg shadow-lg transform active:scale-[0.99] transition flex items-center justify-center">
+                        🎰 開始月底幸運抽獎
+                    </button>
+
+                    <!-- 得獎名單揭曉區 (抽獎完成後顯示) -->
+                    <div id="winners-result-box" class="hidden mt-6 bg-white/10 backdrop-blur-sm rounded-2xl p-4 sm:p-5 border border-amber-400/50 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-lg font-black text-amber-300">🎉 恭喜以下幸運得獎熟客！</h4>
+                            <button onclick="copyWinnersAnnouncement()" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-950 text-xs font-black shadow transition flex items-center">
+                                <i class="fa-regular fa-copy mr-1.5"></i>一鍵複製社群公告
+                            </button>
+                        </div>
+                        <div id="winners-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <!-- 得獎卡片由 JS 渲染 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 本月抽獎資格累積明細表（顯示每人下單次數＝抽獎券張數） -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-amber-200">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-base sm:text-lg font-extrabold text-stone-800">🎟️ 本月熟客抽獎券累積排行榜</h3>
+                        <span class="text-xs font-bold text-amber-700 bg-amber-100 px-2.5 py-1 rounded-full">1 單 = 1 張券</span>
+                    </div>
+                    <div id="customer-tickets-summary" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <!-- 由 JS 動態渲染每位熟客累積張數 -->
+                    </div>
+                </div>
+
+                <!-- 本月訂單明細表 -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-extrabold text-stone-800">📋 本月訂單與抽獎券明細</h3>
+                        <span class="text-xs text-stone-500">點擊狀態可切換（待取餐 / 已取餐 / 已取消）</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="border-b-2 border-stone-200 text-stone-600 text-xs">
+                                    <th class="py-2.5 px-2">下單日期</th>
+                                    <th class="py-2.5 px-2">熟客暱稱 (末三碼)</th>
+                                    <th class="py-2.5 px-2">場次與餐點內容</th>
+                                    <th class="py-2.5 px-2">金額</th>
+                                    <th class="py-2.5 px-2">狀態</th>
+                                    <th class="py-2.5 px-2 text-right">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-orders-tbody" class="divide-y divide-stone-100">
+                                <!-- 訂單列由 JS 渲染 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                </div><!-- 結束子頁面 A -->
+
+                <!-- 子頁面 B：整月巡迴場次排程管理 -->
+                <div id="admin-sub-schedule" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-stone-200 space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-3">
+                        <div>
+                            <h3 class="text-lg font-extrabold text-stone-800">📅 整月巡迴擺攤場次排程管理</h3>
+                            <p class="text-xs text-stone-500 mt-0.5">新增或修改場次狀態後，前台行事曆與點餐選單會即時同步更新</p>
+                        </div>
+                        <button onclick="resetDefaultSchedule()" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-600 text-xs font-bold transition">
+                            還原預設巡迴表
+                        </button>
+                    </div>
+
+                    <!-- 新增場次表單 -->
+                    <div class="bg-amber-50/80 p-4 rounded-2xl border border-amber-200 space-y-3">
+                        <h4 class="text-sm font-black text-amber-900">➕ 新增巡迴場次</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                            <div class="sm:col-span-3">
+                                <label class="block text-xs font-bold text-stone-600 mb-1">擺攤日期（自動帶入星期）</label>
+                                <input type="date" id="new-sched-date" onchange="syncNewSchedDefaultTime()" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm font-bold">
+                            </div>
+                            <div class="sm:col-span-6">
+                                <label class="block text-xs font-bold text-stone-600 mb-1">地點名稱（例如：桃園龍潭｜中豐路75號）</label>
+                                <input type="text" id="new-sched-place" placeholder="地區｜詳細路口或地標" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm">
+                            </div>
+                            <div class="sm:col-span-3">
+                                <label class="block text-xs font-bold text-stone-600 mb-1">場次狀態</label>
+                                <select id="new-sched-status" class="w-full px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm font-bold">
+                                    <option value="可預購">可預購</option>
+                                    <option value="即將開放">即將開放</option>
+                                    <option value="已售完">已售完</option>
+                                    <option value="公休">公休</option>
+                                    <option value="已結束">已結束</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-12 bg-white/80 p-3 rounded-xl border border-amber-200/80 flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2 text-xs font-bold text-stone-700">
+                                    <span>⏰ 當日取餐訂購時間（選填，留空則自動套用預設平／假日規則）：</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <input type="time" id="new-sched-start" class="px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white text-xs sm:text-sm font-bold">
+                                    <span class="text-stone-400 font-bold">～</span>
+                                    <input type="time" id="new-sched-end" class="px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white text-xs sm:text-sm font-bold">
+                                    <button type="button" onclick="clearNewSchedTime()" class="px-2 py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-600 text-xs font-bold">清空用預設</button>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="addScheduleItem()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-roast-red hover:bg-red-800 text-white text-sm font-black shadow-xs transition">
+                            新增至巡迴行事曆
+                        </button>
+                    </div>
+
+                    <!-- 現有場次管理列表 -->
+                    <div>
+                        <h4 class="text-sm font-bold text-stone-700 mb-2">📋 所有巡迴場次列表（可隨時修改營業日期、地點、當日訂購時間或切換狀態）</h4>
+                        <div id="admin-locations-list" class="space-y-2.5">
+                            <!-- 由 JS 渲染場次管理卡片 -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 子頁面 C：菜單品項與後台密碼設定 -->
+                <div id="admin-sub-settings" class="hidden bg-white rounded-2xl p-5 shadow-sm border border-stone-200 space-y-5">
+                    <h3 class="text-lg font-extrabold text-stone-800 border-b border-stone-100 pb-2">⚙️ 菜單品項與後台密碼設定</h3>
+
+                    <!-- 管理菜單品項 -->
+                    <div>
+                        <h4 class="text-sm font-bold text-stone-700 mb-2">🍖 菜單品項與照片管理</h4>
+                        <div id="admin-menu-list" class="space-y-2.5 mb-3"></div>
+                        <div class="bg-amber-50/70 p-3.5 rounded-2xl border border-amber-200 space-y-2.5">
+                            <p class="text-xs font-black text-amber-900">➕ 新增菜單品項（可貼上照片網址，留空則自動顯示預設美照）</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                                <input type="text" id="new-menu-name" placeholder="品項名稱（例如：煙燻鴨翅）" class="sm:col-span-5 px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm">
+                                <input type="number" id="new-menu-price" placeholder="價格 (元)" class="sm:col-span-3 px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm">
+                                <input type="text" id="new-menu-img" placeholder="照片網址 (選填 https://...)" class="sm:col-span-4 px-3 py-2 rounded-xl border border-stone-300 bg-white text-sm">
+                            </div>
+                            <button onclick="addMenuItem()" class="w-full sm:w-auto px-5 py-2 rounded-xl bg-stone-800 text-white text-sm font-bold hover:bg-stone-700 transition">新增品項</button>
+                        </div>
+                    </div>
+
+                    <!-- 修改後台密碼 -->
+                    <div class="pt-3 border-t border-stone-100 flex flex-wrap items-center justify-between gap-3">
+                        <div class="text-sm font-bold text-stone-700">🔑 修改後台登入密碼</div>
+                        <div class="flex gap-2">
+                            <input type="text" id="new-admin-pwd" placeholder="輸入新密碼" class="w-36 px-3 py-1.5 rounded-xl border border-stone-300 text-sm">
+                            <button onclick="changeAdminPassword()" class="px-3.5 py-1.5 rounded-xl bg-amber-600 text-white text-sm font-bold hover:bg-amber-700">更新密碼</button>
+                        </div>
+                    </div>
+
+                    <!-- 營業取餐時段設定（平日 vs 六日） -->
+                    <div class="pt-4 border-t border-stone-100 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h4 class="text-sm font-extrabold text-stone-800">⏰ 營業取餐時段設定（自動依選取場次判斷平日／六日）</h4>
+                                <p class="text-xs text-stone-500">可自由調整平日與六日的營業起迄時間，每 15 分鐘自動生成一個取餐梯次</p>
+                            </div>
+                            <button onclick="resetTimeConfig()" class="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-600 text-xs font-bold transition">
+                                還原預設時段
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-amber-50/70 p-3.5 rounded-2xl border border-amber-200">
+                            <div class="bg-white p-3 rounded-xl border border-stone-200 space-y-2">
+                                <div class="text-xs font-black text-stone-700">📅 平日（週一 ～ 週五）</div>
+                                <div class="flex items-center gap-2">
+                                    <input type="time" id="cfg-weekday-start" class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300 text-sm font-bold">
+                                    <span class="text-stone-400 font-bold">～</span>
+                                    <input type="time" id="cfg-weekday-end" class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300 text-sm font-bold">
+                                </div>
+                            </div>
+
+                            <div class="bg-white p-3 rounded-xl border border-stone-200 space-y-2">
+                                <div class="text-xs font-black text-roast-red">🎉 假日（週六、週日）</div>
+                                <div class="flex items-center gap-2">
+                                    <input type="time" id="cfg-weekend-start" class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300 text-sm font-bold">
+                                    <span class="text-stone-400 font-bold">～</span>
+                                    <input type="time" id="cfg-weekend-end" class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300 text-sm font-bold">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 text-xs font-bold text-stone-600">
+                                <span>梯次間隔：</span>
+                                <select id="cfg-time-interval" class="px-2.5 py-1.5 rounded-xl border border-stone-300 bg-white text-stone-800 font-bold">
+                                    <option value="15">每 15 分鐘</option>
+                                    <option value="10">每 10 分鐘</option>
+                                    <option value="20">每 20 分鐘</option>
+                                    <option value="30">每 30 分鐘</option>
+                                </select>
+                            </div>
+                            <button onclick="saveTimeConfig()" class="px-4 py-2 rounded-xl bg-roast-red hover:bg-red-800 text-white text-xs sm:text-sm font-black shadow-xs transition">
+                                儲存營業取餐時段
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 底部浮動結帳欄 (僅在前台點餐頁顯示) -->
+    <div id="bottom-checkout-bar" class="fixed bottom-0 inset-x-0 bg-stone-900/95 backdrop-blur-md text-white border-t border-amber-500/30 px-4 py-3 z-40 shadow-2xl">
+        <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
+            <div>
+                <div class="flex items-baseline space-x-2">
+                    <span class="text-xs text-stone-300">共 <strong id="bar-total-qty" class="text-amber-400 text-base">0</strong> 份</span>
+                    <span class="text-stone-500">|</span>
+                    <span class="text-sm text-stone-200">總計 <strong id="bar-total-price" class="text-xl sm:text-2xl font-black text-amber-400">$0</strong></span>
+                </div>
+                <p class="text-[11px] text-amber-200/90 mt-0.5">
+                    <i class="fa-solid fa-ticket mr-1 text-amber-400"></i>送出本單自動獲得 <span class="font-bold underline">1 張</span> 本月抽獎券
+                </p>
+            </div>
+            <button onclick="submitOrder()" class="px-5 sm:px-7 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-yellow-300 text-stone-950 font-black text-sm sm:text-base shadow-lg transform active:scale-95 transition">
+                送出預購訂單
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 預購成功確認卡 Modal                         -->
+    <!-- ========================================== -->
+    <div id="order-success-modal" class="fixed inset-0 bg-black/70 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border-2 border-amber-400 animate-fade-in">
+            <div class="bg-gradient-to-r from-roast-red to-red-800 p-5 text-white text-center relative">
+                <div class="w-14 h-14 rounded-full bg-amber-400 text-stone-950 flex items-center justify-center mx-auto mb-2 text-2xl shadow-md">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+                <h3 class="text-xl font-black">預購登記成功！</h3>
+                <p class="text-xs text-amber-200 mt-1">已自動為您登錄本月抽獎名單</p>
+            </div>
+
+            <div class="p-5 space-y-4 text-sm">
+                <div class="bg-amber-50 rounded-2xl p-4 border border-amber-200 space-y-2" id="modal-order-summary">
+                    <!-- 訂單摘要由 JS 填入 -->
+                </div>
+
+                <div class="bg-stone-100 rounded-xl p-3 text-xs text-stone-600 leading-relaxed">
+                    💡 <strong>貼心提醒：</strong>請點擊下方按鈕複製訂單文字，直接貼到<strong>「ㄚ昇烤鵝烤鴨 LINE 社群」</strong>回報給老闆，方便現場為您保留現烤美味喔！
+                </div>
+
+                <div class="space-y-2.5 pt-1">
+                    <button onclick="copyOrderText()" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-base shadow transition flex items-center justify-center">
+                        <i class="fa-regular fa-copy mr-2"></i>一鍵複製訂單文字（貼到 LINE 群）
+                    </button>
+                    <button onclick="closeSuccessModal()" class="w-full py-2.5 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-700 font-bold text-sm transition">
+                        完成並關閉視窗
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 自訂提示訊息 Toast（取代 alert()） -->
+    <div id="toast-message" class="fixed top-20 left-1/2 -translate-x-1/2 bg-stone-900 text-white px-5 py-3 rounded-2xl shadow-2xl border border-amber-400/50 text-sm font-bold z-50 hidden items-center space-x-2 transition-all">
+        <i class="fa-solid fa-circle-info text-amber-400"></i>
+        <span id="toast-text">提示訊息</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. 初始預設資料與狀態管理 (LocalStorage)
+        // ==========================================
+        const STORAGE_KEYS = {
+            ORDERS: 'yasheng_duck_orders_v2',
+            SCHEDULES: 'yasheng_duck_schedules_v2',
+            MENU: 'yasheng_duck_menu_v2',
+            PASSWORD: 'yasheng_duck_admin_pwd_v2',
+            TIME_CONFIG: 'yasheng_duck_time_cfg_v2'
+        };
+
+        const DEFAULT_TIME_CONFIG = {
+            weekdayStart: '15:30',
+            weekdayEnd: '19:00',
+            weekendStart: '11:00',
+            weekendEnd: '19:00',
+            interval: 15
+        };
+
+        const WEEKDAYS_ZH = ['日', '一', '二', '三', '四', '五', '六'];
+
+        // 工具函式：根據 YYYY-MM-DD 產出 "MM/DD (週X)" 與完整場次標籤
+        function formatSchedulePrefix(dateStr) {
+            if (!dateStr) return '';
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            const d = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+            const mm = parts[1];
+            const dd = parts[2];
+            const w = WEEKDAYS_ZH[d.getDay()];
+            return `${mm}/${dd} (${w})`;
+        }
+
+        function getFullScheduleLabel(sched) {
+            return `${formatSchedulePrefix(sched.date)} ${sched.place}`;
+        }
+
+        // 預設 2026 年 12 月完整一個月雙北至桃園巡迴擺攤排程（與 2027 年 1 月預告）
+        const DEFAULT_SCHEDULES = [
+            { id: 'sc_1202', date: '2026-12-02', place: '新北板橋｜新庄子熱鬧商圈定點', status: '已結束' },
+            { id: 'sc_1204', date: '2026-12-04', place: '台北信義｜忠孝東路五段345巷口（星巴克旁）', status: '已結束' },
+            { id: 'sc_1205', date: '2026-12-05', place: '桃園中壢｜龍岡忠貞市場周邊定點', status: '已結束' },
+            { id: 'sc_1206', date: '2026-12-06', place: '桃園龍潭｜中豐路75號', status: '可預購' },
+            { id: 'sc_1207', date: '2026-12-07', place: '全車保養與食材備料日', status: '公休' },
+            { id: 'sc_1209', date: '2026-12-09', place: '台北信義｜忠孝東路五段345巷口（星巴克旁）', status: '可預購' },
+            { id: 'sc_1211', date: '2026-12-11', place: '新北中和｜南勢角興南夜市口', status: '可預購' },
+            { id: 'sc_1212', date: '2026-12-12', place: '新北新庄子｜熱鬧商圈定點', status: '可預購' },
+            { id: 'sc_1213', date: '2026-12-13', place: '桃園八德｜介壽路一段大湳市場旁', status: '可預購' },
+            { id: 'sc_1216', date: '2026-12-16', place: '新北三重｜三和夜市口（中央北路）', status: '可預購' },
+            { id: 'sc_1218', date: '2026-12-18', place: '台北內湖｜江南街美食商圈定點', status: '可預購' },
+            { id: 'sc_1219', date: '2026-12-19', place: '桃園龍潭｜中豐路75號', status: '可預購' },
+            { id: 'sc_1220', date: '2026-12-20', place: '新北土城｜裕民路海山捷運站出口旁', status: '可預購' },
+            { id: 'sc_1223', date: '2026-12-23', place: '台北信義｜忠孝東路五段345巷口（星巴克旁）', status: '即將開放' },
+            { id: 'sc_1225', date: '2026-12-25', place: '新北板橋｜新庄子聖誕加開場', status: '即將開放' },
+            { id: 'sc_1226', date: '2026-12-26', place: '桃園平鎮｜延平路二段宋屋國小旁', status: '即將開放' },
+            { id: 'sc_1227', date: '2026-12-27', place: '新北新莊｜幸福路佳瑪商圈定點', status: '即將開放' },
+            { id: 'sc_1230', date: '2026-12-30', place: '桃園桃園區｜藝文特區同德六街口', status: '即將開放' },
+            { id: 'sc_1231', date: '2026-12-31', place: '新北永和｜樂華夜市口跨年加開場', status: '即將開放' },
+            { id: 'sc_0102', date: '2027-01-02', place: '桃園龍潭｜中豐路75號（元旦連假場）', status: '即將開放' }
+        ];
+
+        const SPICE_LEVELS = ["微辣", "小辣", "中辣", "大辣", "特辣"];
+
+        // 判斷指定 YYYY-MM-DD 是否為六日
+        function isWeekendDate(dateStr) {
+            if (!dateStr) return false;
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return false;
+            const d = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+            const day = d.getDay();
+            return day === 0 || day === 6;
+        }
+
+        // 依起迄時間與間隔分鐘數產生時間選項陣列
+        function generateTimeSlots(startStr, endStr, intervalMins = 15) {
+            const [sh, sm] = (startStr || '15:30').split(':').map(Number);
+            const [eh, em] = (endStr || '19:00').split(':').map(Number);
+            const startTotal = sh * 60 + sm;
+            const endTotal = eh * 60 + em;
+            const step = Math.max(5, parseInt(intervalMins) || 15);
+            const slots = [];
+            for (let m = startTotal; m <= endTotal; m += step) {
+                const hh = String(Math.floor(m / 60)).padStart(2, '0');
+                const mm = String(m % 60).padStart(2, '0');
+                slots.push(`${hh}:${mm}`);
+            }
+            return slots;
+        }
+
+        // 取得目前選取場次適用的當日取餐時間列表（優先採用該場次自訂時間，否則套用平假日預設）
+        function getActiveTimeSlotsInfo() {
+            const cfg = state.timeConfig || DEFAULT_TIME_CONFIG;
+            const selectedSched = state.schedules.find(s => s.id === state.selectedScheduleId);
+            const isWeekend = selectedSched ? isWeekendDate(selectedSched.date) : false;
+            const hasCustomTime = selectedSched && selectedSched.startTime && selectedSched.endTime;
+            const start = hasCustomTime ? selectedSched.startTime : (isWeekend ? cfg.weekendStart : cfg.weekdayStart);
+            const end = hasCustomTime ? selectedSched.endTime : (isWeekend ? cfg.weekendEnd : cfg.weekdayEnd);
+            const datePrefix = selectedSched ? formatSchedulePrefix(selectedSched.date) : '';
+            const dayTypeText = hasCustomTime ? '當日特調時段' : (isWeekend ? '六日假日場' : '平日場');
+            return {
+                isWeekend,
+                hasCustomTime,
+                datePrefix,
+                label: datePrefix
+                    ? `${datePrefix} ${dayTypeText}｜${start}～${end}`
+                    : `${dayTypeText} (${start}～${end})`,
+                slots: generateTimeSlots(start, end, cfg.interval)
+            };
+        }
+
+        const DEFAULT_MENU = [
+            {
+                id: 'm1',
+                name: '烤鴨半隻兩吃',
+                desc: '片鴨＋醬炒鴨架＋Q彈餅皮＋蔥段洋蔥＋甜麵醬',
+                price: 350,
+                img: 'https://images.unsplash.com/photo-1518492104633-130d0cc84637?auto=format&fit=crop&w=400&q=80'
+            },
+            {
+                id: 'm2',
+                name: '烤鴨半隻全炒',
+                desc: '老師傅秘制炒醬＋新鮮九層塔大火快炒',
+                price: 350,
+                img: 'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=400&q=80'
+            },
+            {
+                id: 'm3',
+                name: '招牌全隻烤鴨兩吃',
+                desc: '適合全家聚餐，附雙份餅皮與完整配料組',
+                price: 599,
+                img: 'https://images.unsplash.com/photo-1580554530778-ca36943938b2?auto=format&fit=crop&w=400&q=80'
+            },
+            {
+                id: 'm4',
+                name: '頂級全隻烤鵝兩吃',
+                desc: '皮脆肉嫩多汁，每日限量預購盛宴',
+                price: 1199,
+                img: 'https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?auto=format&fit=crop&w=400&q=80'
+            },
+            {
+                id: 'm5',
+                name: '加購 Q彈手工餅皮',
+                desc: '手工現蒸荷葉餅皮（一籠）',
+                price: 30,
+                img: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=400&q=80'
+            },
+            {
+                id: 'm6',
+                name: '加購秘制炒醬／甜麵醬',
+                desc: '老師傅獨門靈魂醬料包',
+                price: 20,
+                img: 'https://images.unsplash.com/photo-1472476443507-c7a5948772fc?auto=format&fit=crop&w=400&q=80'
+            },
+            {
+                id: 'm7',
+                name: '解膩冷泡茶',
+                desc: '高山無糖冷泡茶，配烤鴨最對味',
+                price: 40,
+                img: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=400&q=80'
+            }
+        ];
+
+        // 取得菜單安全圖片網址（支援舊資料自動補圖與載入失敗備援）
+        function getMenuFallbackImg(name) {
+            const label = encodeURIComponent((name || '招牌美味').slice(0, 6));
+            return `https://placehold.co/300x300/9B1C1C/FEF3C7?text=${label}`;
+        }
+
+        function resolveMenuImage(item) {
+            if (item.img && item.img.trim()) return item.img.trim();
+            const preset = DEFAULT_MENU.find(d => d.id === item.id || d.name === item.name);
+            return preset ? preset.img : getMenuFallbackImg(item.name);
+        }
+
+        // 預設 2026 年 12 月測試熟客訂單（方便體驗月底抽獎）
+        function getInitialSampleOrders() {
+            return [
+                {
+                    id: 'YD-1001',
+                    date: '2026-12-02 17:15',
+                    month: '2026-12',
+                    location: '12/02 (三) 新北板橋｜新庄子熱鬧商圈定點',
+                    pickupTime: '18:00',
+                    items: [{ name: '烤鴨半隻兩吃', qty: 1, price: 350 }, { name: '加購 Q彈手工餅皮', qty: 1, price: 30 }],
+                    total: 380,
+                    spice: '小辣',
+                    nickname: '板橋陳小姐',
+                    phone: '888',
+                    note: '九層塔多一點',
+                    status: '已取餐'
+                },
+                {
+                    id: 'YD-1002',
+                    date: '2026-12-04 16:40',
+                    month: '2026-12',
+                    location: '12/04 (五) 台北信義｜忠孝東路五段345巷口（星巴克旁）',
+                    pickupTime: '17:30',
+                    items: [{ name: '招牌全隻烤鴨兩吃', qty: 1, price: 599 }],
+                    total: 599,
+                    spice: '中辣',
+                    nickname: '板橋陳小姐',
+                    phone: '888',
+                    note: '',
+                    status: '已取餐'
+                },
+                {
+                    id: 'YD-1003',
+                    date: '2026-12-05 17:50',
+                    month: '2026-12',
+                    location: '12/05 (六) 桃園中壢｜龍岡忠貞市場周邊定點',
+                    pickupTime: '18:30',
+                    items: [{ name: '烤鴨半隻全炒', qty: 1, price: 350 }, { name: '解膩冷泡茶', qty: 2, price: 40 }],
+                    total: 430,
+                    spice: '大辣',
+                    nickname: '中壢阿豪',
+                    phone: '168',
+                    note: '鴨架切小塊',
+                    status: '已取餐'
+                }
+            ];
+        }
+
+        // 應用程式狀態
+        let state = {
+            schedules: JSON.parse(localStorage.getItem(STORAGE_KEYS.SCHEDULES)) || DEFAULT_SCHEDULES,
+            menu: JSON.parse(localStorage.getItem(STORAGE_KEYS.MENU)) || DEFAULT_MENU,
+            orders: JSON.parse(localStorage.getItem(STORAGE_KEYS.ORDERS)) || getInitialSampleOrders(),
+            adminPassword: localStorage.getItem(STORAGE_KEYS.PASSWORD) || '8888',
+            timeConfig: JSON.parse(localStorage.getItem(STORAGE_KEYS.TIME_CONFIG)) || { ...DEFAULT_TIME_CONFIG },
+            isAdminUnlocked: false,
+            // 前台選擇狀態
+            selectedScheduleId: '',
+            selectedTime: '17:30',
+            selectedSpice: '微辣',
+            cart: {}, // { itemId: qty }
+            lastSubmittedOrderText: '',
+            lastWinners: []
+        };
+
+        // 確保首次載入將預設資料寫入 LocalStorage
+        if (!localStorage.getItem(STORAGE_KEYS.ORDERS)) {
+            localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(state.orders));
+        }
+        if (!localStorage.getItem(STORAGE_KEYS.SCHEDULES)) {
+            localStorage.setItem(STORAGE_KEYS.SCHEDULES, JSON.stringify(state.schedules));
+        }
+        if (!localStorage.getItem(STORAGE_KEYS.MENU)) {
+            localStorage.setItem(STORAGE_KEYS.MENU, JSON.stringify(state.menu));
+        }
+
+        // ==========================================
+        // 2. 頁籤切換、提示訊息與抽獎音效函式
+        // ==========================================
+        function switchTab(tabName) {
+            const tabOrder = document.getElementById('tab-order');
+            const tabAdmin = document.getElementById('tab-admin');
+            const viewOrder = document.getElementById('view-order');
+            const viewAdmin = document.getElementById('view-admin');
+            const bottomBar = document.getElementById('bottom-checkout-bar');
+
+            if (tabName === 'order') {
+                tabOrder.className = "py-2.5 px-3 rounded-lg text-sm font-bold transition-all flex items-center justify-center bg-gradient-to-r from-amber-500 to-amber-600 text-stone-950 shadow";
+                tabAdmin.className = "py-2.5 px-3 rounded-lg text-sm font-bold transition-all flex items-center justify-center text-stone-300 hover:text-white";
+                viewOrder.classList.remove('hidden');
+                viewAdmin.classList.add('hidden');
+                bottomBar.classList.remove('hidden');
+                renderScheduleBoard();
+                renderOrderPage();
+            } else {
+                tabAdmin.className = "py-2.5 px-3 rounded-lg text-sm font-bold transition-all flex items-center justify-center bg-gradient-to-r from-amber-500 to-amber-600 text-stone-950 shadow";
+                tabOrder.className = "py-2.5 px-3 rounded-lg text-sm font-bold transition-all flex items-center justify-center text-stone-300 hover:text-white";
+                viewAdmin.classList.remove('hidden');
+                viewOrder.classList.add('hidden');
+                bottomBar.classList.add('hidden');
+                if (state.isAdminUnlocked) {
+                    initMonthFilter();
+                    renderAdminDashboard();
+                }
+            }
+        }
+
+        let toastTimer = null;
+        function showToast(message) {
+            const toast = document.getElementById('toast-message');
+            const textEl = document.getElementById('toast-text');
+            if (!toast || !textEl) return;
+            textEl.textContent = message;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 2600);
+        }
+
+        function playTickSound(freq = 520) {
+            try {
+                if (typeof Tone === 'undefined') return;
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const synth = new Tone.Synth({
+                    oscillator: { type: 'triangle' },
+                    envelope: { attack: 0.002, decay: 0.04, sustain: 0, release: 0.04 }
+                }).toDestination();
+                synth.triggerAttackRelease(freq, '32n');
+                setTimeout(() => synth.dispose(), 150);
+            } catch (e) {
+                // 忽略音效環境限制錯誤
+            }
+        }
+
+        function playWinSound() {
+            try {
+                if (typeof Tone === 'undefined') return;
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const synth = new Tone.PolySynth(Tone.Synth, {
+                    envelope: { attack: 0.01, decay: 0.15, sustain: 0.1, release: 0.3 }
+                }).toDestination();
+                const now = Tone.now();
+                synth.triggerAttackRelease(['C5', 'E5', 'G5'], '8n', now);
+                synth.triggerAttackRelease(['C6', 'E6', 'G6'], '4n', now + 0.16);
+                setTimeout(() => synth.dispose(), 1200);
+            } catch (e) {
+                // 忽略音效環境限制錯誤
+            }
+        }
+
+        // ==========================================
+        // 4. 前台整月行事曆與點餐頁面渲染與互動
+        // ==========================================
+        function initScheduleMonthSelect() {
+            const monthsSet = new Set(['2026-12']);
+            state.schedules.forEach(s => {
+                if (s.date && s.date.length >= 7) {
+                    monthsSet.add(s.date.slice(0, 7));
+                }
+            });
+            const sortedMonths = Array.from(monthsSet).sort();
+            const select = document.getElementById('schedule-month-select');
+            if (!select) return;
+            const prevVal = select.value;
+            select.innerHTML = sortedMonths.map(m => {
+                const [y, mo] = m.split('-');
+                return `<option value="${m}">${y} 年 ${parseInt(mo)} 月巡迴場次</option>`;
+            }).join('');
+            if (prevVal && sortedMonths.includes(prevVal)) {
+                select.value = prevVal;
+            } else if (sortedMonths.includes('2026-12')) {
+                select.value = '2026-12';
+            }
+        }
+
+        function renderScheduleBoard() {
+            const select = document.getElementById('schedule-month-select');
+            const selectedMonth = select ? select.value : '2026-12';
+            const container = document.getElementById('monthly-schedule-list');
+            if (!container) return;
+
+            const sortedSchedules = [...state.schedules]
+                .filter(s => s.date.startsWith(selectedMonth))
+                .sort((a, b) => a.date.localeCompare(b.date));
+
+            if (sortedSchedules.length === 0) {
+                container.innerHTML = `<div class="col-span-full py-6 text-center text-stone-400 text-sm">此月份尚未排定巡迴場次</div>`;
+                return;
+            }
+
+            container.innerHTML = sortedSchedules.map(s => {
+                const prefix = formatSchedulePrefix(s.date);
+                const isBookable = s.status === '可預購';
+                const isUpcoming = s.status === '即將開放';
+                const isSelected = state.selectedScheduleId === s.id;
+
+                let badgeClass = 'bg-stone-200 text-stone-600';
+                let cardClass = 'border-stone-200 bg-stone-50/70 opacity-75 cursor-not-allowed';
+
+                if (isBookable) {
+                    badgeClass = 'bg-emerald-600 text-white';
+                    cardClass = isSelected
+                        ? 'border-roast-red bg-red-50/90 ring-2 ring-roast-red/30 cursor-pointer shadow-sm'
+                        : 'border-emerald-300 bg-white hover:border-roast-red hover:bg-amber-50/50 cursor-pointer shadow-2xs';
+                } else if (isUpcoming) {
+                    badgeClass = 'bg-amber-400 text-stone-950';
+                    cardClass = 'border-amber-200 bg-amber-50/40 cursor-default';
+                }
+
+                return `
+                    <div ${isBookable ? `onclick="pickScheduleFromBoard('${s.id}')"` : ''}
+                        class="rounded-xl p-3 border transition-all flex items-start justify-between gap-2 ${cardClass}">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-xs sm:text-sm font-black ${isBookable ? 'text-roast-red' : 'text-stone-600'}">${prefix}</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded-full font-black ${badgeClass}">${s.status}</span>
+                            </div>
+                            <p class="text-xs sm:text-sm font-bold text-stone-800 mt-1 leading-snug break-words">${s.place}</p>
+                        </div>
+                        ${isBookable ? `
+                            <span class="shrink-0 mt-1 text-xs font-black px-2 py-1 rounded-lg ${isSelected ? 'bg-roast-red text-white' : 'bg-amber-100 text-amber-900'}">
+                                ${isSelected ? '已選取' : '點我預購'}
+                            </span>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function pickScheduleFromBoard(schedId) {
+            state.selectedScheduleId = schedId;
+            renderScheduleBoard();
+            renderOrderPage();
+            const sched = state.schedules.find(s => s.id === schedId);
+            if (sched) {
+                showToast(`已為您選取：${getFullScheduleLabel(sched)}`);
+            }
+            const step1 = document.getElementById('step-1-box');
+            if (step1) {
+                step1.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function selectLocationById(schedId) {
+            state.selectedScheduleId = schedId;
+            renderScheduleBoard();
+            renderOrderPage();
+        }
+
+        function renderOrderPage() {
+            const bookableSchedules = [...state.schedules]
+                .filter(s => s.status === '可預購')
+                .sort((a, b) => a.date.localeCompare(b.date));
+
+            if (!state.selectedScheduleId || !bookableSchedules.some(s => s.id === state.selectedScheduleId)) {
+                state.selectedScheduleId = bookableSchedules.length > 0 ? bookableSchedules[0].id : '';
+            }
+
+            // 同步下拉選單
+            const dropdown = document.getElementById('location-select-dropdown');
+            if (dropdown) {
+                if (bookableSchedules.length === 0) {
+                    dropdown.innerHTML = `<option value="">目前暫無開放預購場次，請參考上方行事曆</option>`;
+                } else {
+                    dropdown.innerHTML = bookableSchedules.map(s => {
+                        const fullLabel = getFullScheduleLabel(s);
+                        return `<option value="${s.id}" ${state.selectedScheduleId === s.id ? 'selected' : ''}>${fullLabel}</option>`;
+                    }).join('');
+                }
+            }
+
+            // 渲染擺攤場次卡片（僅顯示開放預購且帶有完整日期前綴）
+            const locContainer = document.getElementById('location-options');
+            if (bookableSchedules.length === 0) {
+                locContainer.innerHTML = `<div class="p-4 rounded-xl bg-stone-100 text-stone-500 text-sm text-center">目前所有場次皆未開放或已結束，請先查看上方整月巡迴行事曆！</div>`;
+            } else {
+                locContainer.innerHTML = bookableSchedules.map(s => {
+                    const isSelected = state.selectedScheduleId === s.id;
+                    const prefix = formatSchedulePrefix(s.date);
+                    return `
+                        <button type="button" onclick="selectLocationById('${s.id}')"
+                            class="w-full text-left px-3.5 py-2.5 rounded-xl border-2 transition-all flex items-center justify-between gap-2 ${isSelected ? 'border-roast-red bg-red-50/80 shadow-xs' : 'border-stone-200 bg-stone-50 hover:border-amber-400'}">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="px-2 py-0.5 rounded-lg text-xs font-black shrink-0 ${isSelected ? 'bg-roast-red text-white' : 'bg-amber-200 text-stone-950'}">${prefix}</span>
+                                <span class="text-xs sm:text-sm font-bold text-stone-800 truncate">${s.place}</span>
+                            </div>
+                            <i class="fa-solid ${isSelected ? 'fa-circle-check text-roast-red' : 'fa-circle text-stone-300'} shrink-0"></i>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            // 渲染取餐時段（僅顯示該場次當日適用的平日或六日取餐時間）
+            const timeInfo = getActiveTimeSlotsInfo();
+            const typeBadge = document.getElementById('time-slot-type-badge');
+            if (typeBadge) {
+                typeBadge.textContent = timeInfo.label;
+                typeBadge.className = timeInfo.isWeekend
+                    ? 'text-xs font-black px-2.5 py-1 rounded-full bg-red-100 text-roast-red border border-red-200'
+                    : 'text-xs font-black px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-200';
+            }
+
+            if (!timeInfo.slots.includes(state.selectedTime)) {
+                state.selectedTime = timeInfo.slots.includes('17:30') ? '17:30' : timeInfo.slots[0];
+            }
+
+            const timeContainer = document.getElementById('time-options');
+            timeContainer.innerHTML = timeInfo.slots.map(t => {
+                const isSelected = state.selectedTime === t;
+                return `
+                    <button type="button" onclick="selectTime('${t}')"
+                        class="py-2 px-1.5 rounded-xl border-2 text-xs sm:text-sm font-bold transition-all ${isSelected ? 'border-roast-red bg-roast-red text-white shadow-xs' : 'border-stone-200 bg-stone-50 text-stone-700 hover:border-amber-400'}">
+                        ${t}
+                    </button>
+                `;
+            }).join('');
+
+            // 渲染菜單品項（含左側餐點照片）
+            const menuContainer = document.getElementById('menu-list');
+            menuContainer.innerHTML = state.menu.map(item => {
+                const qty = state.cart[item.id] || 0;
+                const imgUrl = resolveMenuImage(item);
+                const fallbackUrl = getMenuFallbackImg(item.name);
+                return `
+                    <div class="py-4 first:pt-1 last:pb-1 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3.5 min-w-0 flex-grow">
+                            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-amber-100 border border-amber-200/80 shrink-0 shadow-xs relative">
+                                <img src="${imgUrl}" alt="${item.name}"
+                                    onerror="this.onerror=null;this.src='${fallbackUrl}';"
+                                    class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
+                                ${qty > 0 ? `<span class="absolute top-1 left-1 bg-roast-red text-white text-[10px] font-black px-1.5 py-0.5 rounded-md shadow">已選 ${qty}</span>` : ''}
+                            </div>
+                            <div class="min-w-0 flex-grow">
+                                <h3 class="font-bold text-stone-900 text-base leading-snug">${item.name}</h3>
+                                ${item.desc ? `<p class="text-xs text-stone-500 mt-0.5 leading-relaxed line-clamp-2">${item.desc}</p>` : ''}
+                                <p class="text-roast-red font-black text-base mt-1.5">$${item.price.toLocaleString()}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-2 sm:space-x-2.5 shrink-0">
+                            <button type="button" onclick="updateCart('${item.id}', -1)"
+                                class="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-stone-300 flex items-center justify-center text-stone-600 hover:bg-stone-100 active:scale-90 transition ${qty === 0 ? 'opacity-40 pointer-events-none' : ''}">
+                                <i class="fa-solid fa-minus text-xs"></i>
+                            </button>
+                            <span class="w-5 sm:w-6 text-center font-black text-base ${qty > 0 ? 'text-roast-red' : 'text-stone-400'}">${qty}</span>
+                            <button type="button" onclick="updateCart('${item.id}', 1)"
+                                class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-amber-500 hover:bg-amber-400 text-stone-950 flex items-center justify-center font-bold shadow-xs active:scale-90 transition">
+                                <i class="fa-solid fa-plus text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 渲染辣度按鈕
+            const spiceContainer = document.getElementById('spice-options');
+            if (spiceContainer) {
+                spiceContainer.innerHTML = SPICE_LEVELS.map(sp => {
+                    const isSelected = state.selectedSpice === sp;
+                    return `
+                        <button type="button" onclick="selectSpice('${sp}')"
+                            class="py-2.5 px-2 rounded-xl border-2 text-xs sm:text-sm font-bold transition-all ${isSelected ? 'border-roast-red bg-roast-red text-white shadow-xs' : 'border-stone-200 bg-stone-50 text-stone-700 hover:border-amber-400'}">
+                            ${sp}
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            updateBottomBar();
+        }
+
+        function selectTime(t) {
+            state.selectedTime = t;
+            renderOrderPage();
+        }
+
+        function selectSpice(sp) {
+            state.selectedSpice = sp;
+            renderOrderPage();
+        }
+
+        function updateCart(itemId, delta) {
+            const current = state.cart[itemId] || 0;
+            const next = Math.max(0, current + delta);
+            if (next === 0) {
+                delete state.cart[itemId];
+            } else {
+                state.cart[itemId] = next;
+            }
+            renderOrderPage();
+        }
+
+        function updateBottomBar() {
+            let totalQty = 0;
+            let totalPrice = 0;
+            state.menu.forEach(item => {
+                const qty = state.cart[item.id] || 0;
+                totalQty += qty;
+                totalPrice += qty * item.price;
+            });
+            const qtyEl = document.getElementById('bar-total-qty');
+            const priceEl = document.getElementById('bar-total-price');
+            if (qtyEl) qtyEl.textContent = totalQty;
+            if (priceEl) priceEl.textContent = `$${totalPrice.toLocaleString()}`;
+        }
+
+        function submitOrder() {
+            const sched = state.schedules.find(s => s.id === state.selectedScheduleId);
+            if (!sched || sched.status !== '可預購') {
+                showToast('請先選擇一個「可預購」的擺攤場次！');
+                return;
+            }
+
+            const orderedItems = [];
+            let totalPrice = 0;
+            state.menu.forEach(item => {
+                const qty = state.cart[item.id] || 0;
+                if (qty > 0) {
+                    orderedItems.push({ name: item.name, qty, price: item.price });
+                    totalPrice += qty * item.price;
+                }
+            });
+
+            if (orderedItems.length === 0) {
+                showToast('請至少選擇一份烤鴨或烤鵝餐點喔！');
+                return;
+            }
+
+            const nickname = document.getElementById('input-nickname').value.trim();
+            const phone = document.getElementById('input-phone').value.trim();
+            const note = document.getElementById('input-note').value.trim();
+
+            if (!nickname) {
+                showToast('請填寫您的 LINE 社群顯示暱稱！');
+                document.getElementById('input-nickname').focus();
+                return;
+            }
+            if (!/^\d{3}$/.test(phone)) {
+                showToast('請輸入正確的手機號碼後三碼（3位數字）！');
+                document.getElementById('input-phone').focus();
+                return;
+            }
+
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            const hh = String(now.getHours()).padStart(2, '0');
+            const min = String(now.getMinutes()).padStart(2, '0');
+            const orderMonth = sched.date ? sched.date.slice(0, 7) : `${yyyy}-${mm}`;
+            const orderId = 'YD-' + String(Math.floor(1000 + Math.random() * 9000));
+            const fullLocation = getFullScheduleLabel(sched);
+
+            const newOrder = {
+                id: orderId,
+                date: `${yyyy}-${mm}-${dd} ${hh}:${min}`,
+                month: orderMonth,
+                location: fullLocation,
+                pickupTime: state.selectedTime,
+                items: orderedItems,
+                total: totalPrice,
+                spice: state.selectedSpice,
+                nickname,
+                phone,
+                note,
+                status: '待取餐'
+            };
+
+            state.orders.unshift(newOrder);
+            localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(state.orders));
+
+            const itemsText = orderedItems.map(i => `${i.name} x${i.qty}`).join('、');
+            state.lastSubmittedOrderText = [
+                `【ㄚ昇烤鵝烤鴨餐車・線上預購單】`,
+                `單號：${orderId}`,
+                `場次：${fullLocation}`,
+                `取餐時間：${state.selectedTime}`,
+                `餐點：${itemsText}`,
+                `辣度：${state.selectedSpice}`,
+                `總金額：$${totalPrice}`,
+                `熟客：${nickname} (${phone})`,
+                note ? `備註：${note}` : '',
+                `🎟️ 已自動獲得 1 張本月抽獎券！`
+            ].filter(Boolean).join('\n');
+
+            const modalSummary = document.getElementById('modal-order-summary');
+            if (modalSummary) {
+                modalSummary.innerHTML = `
+                    <div class="flex justify-between"><span class="text-stone-500">訂單編號：</span><span class="font-mono font-black text-roast-red">${orderId}</span></div>
+                    <div class="flex justify-between gap-2"><span class="text-stone-500 shrink-0">取餐場次：</span><span class="font-bold text-stone-800 text-right">${fullLocation}</span></div>
+                    <div class="flex justify-between"><span class="text-stone-500">預計取餐：</span><span class="font-black text-amber-800">${state.selectedTime}</span></div>
+                    <div class="border-t border-amber-200 pt-2"><span class="text-stone-500 block mb-1">訂購內容（${state.selectedSpice}）：</span><span class="font-bold text-stone-900">${itemsText}</span></div>
+                    <div class="flex justify-between items-center border-t border-amber-200 pt-2">
+                        <span class="font-bold text-stone-700">${nickname} (${phone})</span>
+                        <span class="text-lg font-black text-roast-red">$${totalPrice.toLocaleString()}</span>
+                    </div>
+                `;
+            }
+
+            // 清空購物車並開啟成功視窗
+            state.cart = {};
+            renderOrderPage();
+            const modal = document.getElementById('order-success-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+            playWinSound();
+        }
+
+        function copyTextToClipboard(text, successMsg) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg);
+            } catch (e) {
+                showToast('複製失敗，請手動選取文字複製');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function copyOrderText() {
+            if (!state.lastSubmittedOrderText) return;
+            copyTextToClipboard(state.lastSubmittedOrderText, '已複製訂單文字，可直接貼到 LINE 社群！');
+        }
+
+        function closeSuccessModal() {
+            const modal = document.getElementById('order-success-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        // ==========================================
+        // 5. 老闆管理後台：驗證、統計、抽獎機與排程設定
+        // ==========================================
+        function unlockAdmin() {
+            const input = document.getElementById('admin-password-input');
+            if (!input) return;
+            if (input.value === state.adminPassword) {
+                state.isAdminUnlocked = true;
+                input.value = '';
+                document.getElementById('admin-lock-screen').classList.add('hidden');
+                document.getElementById('admin-dashboard').classList.remove('hidden');
+                initMonthFilter();
+                renderAdminDashboard();
+                renderAdminSettings();
+                showToast('歡迎回來，老闆！已解鎖管理後台');
+            } else {
+                showToast('密碼錯誤，請重新輸入！（預設 8888）');
+            }
+        }
+
+        function lockAdmin() {
+            state.isAdminUnlocked = false;
+            document.getElementById('admin-lock-screen').classList.remove('hidden');
+            document.getElementById('admin-dashboard').classList.add('hidden');
+            showToast('已鎖定管理後台');
+        }
+
+        function switchAdminSubTab(subName) {
+            const subViews = ['lottery', 'schedule', 'settings'];
+            subViews.forEach(name => {
+                const btn = document.getElementById(`subtab-${name}`);
+                const panel = document.getElementById(`admin-sub-${name}`);
+                if (!btn || !panel) return;
+                if (name === subName) {
+                    btn.className = "py-2.5 px-2 rounded-xl text-xs sm:text-sm font-black bg-white text-roast-red shadow-xs transition";
+                    panel.classList.remove('hidden');
+                } else {
+                    btn.className = "py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold text-stone-600 hover:text-stone-900 transition";
+                    panel.classList.add('hidden');
+                }
+            });
+            if (subName === 'schedule' || subName === 'settings') {
+                renderAdminSettings();
+            }
+        }
+
+        function initMonthFilter() {
+            const filter = document.getElementById('month-filter');
+            if (!filter) return;
+            const monthsSet = new Set(['2026-12']);
+            state.orders.forEach(o => {
+                if (o.month) monthsSet.add(o.month);
+            });
+            state.schedules.forEach(s => {
+                if (s.date && s.date.length >= 7) monthsSet.add(s.date.slice(0, 7));
+            });
+            const sorted = Array.from(monthsSet).sort().reverse();
+            const prev = filter.value;
+            filter.innerHTML = sorted.map(m => {
+                const [y, mo] = m.split('-');
+                return `<option value="${m}">${y} 年 ${parseInt(mo)} 月</option>`;
+            }).join('');
+            if (prev && sorted.includes(prev)) {
+                filter.value = prev;
+            } else if (sorted.includes('2026-12')) {
+                filter.value = '2026-12';
+            }
+        }
+
+        function getFilteredMonthOrders() {
+            const filter = document.getElementById('month-filter');
+            const selectedMonth = filter ? filter.value : '2026-12';
+            return state.orders.filter(o => o.month === selectedMonth);
+        }
+
+        function renderAdminDashboard() {
+            const monthOrders = getFilteredMonthOrders();
+            const validOrders = monthOrders.filter(o => o.status !== '已取消');
+            const totalRevenue = validOrders.reduce((sum, o) => sum + (o.total || 0), 0);
+
+            // 統計每位熟客抽獎券張數（以 暱稱 + 手機末三碼 為識別）
+            const customerMap = {};
+            validOrders.forEach(o => {
+                const key = `${o.nickname} (${o.phone})`;
+                if (!customerMap[key]) {
+                    customerMap[key] = { nickname: o.nickname, phone: o.phone, tickets: 0, spent: 0 };
+                }
+                customerMap[key].tickets += 1;
+                customerMap[key].spent += (o.total || 0);
+            });
+
+            const uniqueCustomers = Object.values(customerMap).sort((a, b) => b.tickets - a.tickets || b.spent - a.spent);
+
+            document.getElementById('stat-orders').innerHTML = `${validOrders.length} <span class="text-xs font-normal">筆</span>`;
+            document.getElementById('stat-revenue').textContent = `$${totalRevenue.toLocaleString()}`;
+            document.getElementById('stat-tickets').innerHTML = `${validOrders.length} <span class="text-xs font-normal">張</span>`;
+            document.getElementById('stat-unique').innerHTML = `${uniqueCustomers.length} <span class="text-xs font-normal">人</span>`;
+            document.getElementById('pool-ticket-count').textContent = validOrders.length;
+
+            // 渲染抽獎資格累積排行榜
+            const summaryContainer = document.getElementById('customer-tickets-summary');
+            if (summaryContainer) {
+                if (uniqueCustomers.length === 0) {
+                    summaryContainer.innerHTML = `<p class="col-span-full text-center text-stone-400 text-xs py-4">本月尚無有效訂單紀錄</p>`;
+                } else {
+                    summaryContainer.innerHTML = uniqueCustomers.map((c, i) => `
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-amber-50/70 border border-amber-200/80">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-6 h-6 rounded-full ${i === 0 ? 'bg-amber-400 text-stone-950' : 'bg-stone-200 text-stone-700'} text-xs font-black flex items-center justify-center shrink-0">${i + 1}</span>
+                                <div class="min-w-0">
+                                    <p class="text-sm font-bold text-stone-800 truncate">${c.nickname} <span class="text-xs text-stone-500">(${c.phone})</span></p>
+                                    <p class="text-[11px] text-stone-500">累積消費 $${c.spent.toLocaleString()}</p>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-roast-red text-white text-xs font-black shrink-0">🎟️ ${c.tickets} 張</span>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            // 渲染訂單明細表格
+            const tbody = document.getElementById('admin-orders-tbody');
+            if (tbody) {
+                if (monthOrders.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-stone-400 text-sm">此月份尚無訂單資料</td></tr>`;
+                } else {
+                    tbody.innerHTML = monthOrders.map(o => {
+                        const itemsStr = (o.items || []).map(i => `${i.name}x${i.qty}`).join('、');
+                        let statusBadge = 'bg-amber-100 text-amber-800';
+                        if (o.status === '已取餐') statusBadge = 'bg-emerald-100 text-emerald-800';
+                        if (o.status === '已取消') statusBadge = 'bg-stone-200 text-stone-500 line-through';
+
+                        return `
+                            <tr class="hover:bg-amber-50/40 transition">
+                                <td class="py-3 px-2 text-xs text-stone-500 whitespace-nowrap">
+                                    <span class="font-mono font-bold text-stone-700 block">${o.id}</span>
+                                    ${o.date}
+                                </td>
+                                <td class="py-3 px-2 font-bold text-stone-800 whitespace-nowrap">
+                                    ${o.nickname} <span class="text-xs font-mono text-stone-500">(${o.phone})</span>
+                                </td>
+                                <td class="py-3 px-2 text-xs">
+                                    <div class="font-bold text-roast-red">${o.location}｜${o.pickupTime}</div>
+                                    <div class="text-stone-700 mt-0.5">${itemsStr}（${o.spice}）</div>
+                                    ${o.note ? `<div class="text-amber-700 mt-0.5">備註：${o.note}</div>` : ''}
+                                </td>
+                                <td class="py-3 px-2 font-black text-stone-900 whitespace-nowrap">$${(o.total || 0).toLocaleString()}</td>
+                                <td class="py-3 px-2 whitespace-nowrap">
+                                    <button onclick="cycleOrderStatus('${o.id}')" class="px-2.5 py-1 rounded-full text-xs font-black ${statusBadge} hover:opacity-80 transition">
+                                        ${o.status}
+                                    </button>
+                                </td>
+                                <td class="py-3 px-2 text-right whitespace-nowrap">
+                                    <button onclick="deleteOrder('${o.id}')" class="text-xs text-red-500 hover:text-red-700 font-bold px-2 py-1">刪除</button>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+            }
+        }
+
+        function cycleOrderStatus(orderId) {
+            const order = state.orders.find(o => o.id === orderId);
+            if (!order) return;
+            const flow = ['待取餐', '已取餐', '已取消'];
+            const nextIdx = (flow.indexOf(order.status) + 1) % flow.length;
+            order.status = flow[nextIdx];
+            localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(state.orders));
+            renderAdminDashboard();
+            showToast(`訂單 ${orderId} 狀態已切換為【${order.status}】`);
+        }
+
+        function deleteOrder(orderId) {
+            state.orders = state.orders.filter(o => o.id !== orderId);
+            localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(state.orders));
+            renderAdminDashboard();
+            showToast(`已刪除訂單 ${orderId}`);
+        }
+
+        // 月底加權自動抽獎邏輯
+        let isDrawing = false;
+        function startLotteryDraw() {
+            if (isDrawing) return;
+            const validOrders = getFilteredMonthOrders().filter(o => o.status !== '已取消');
+            if (validOrders.length === 0) {
+                showToast('本月尚無有效訂單抽獎券，無法進行抽獎！');
+                return;
+            }
+
+            const drawCount = Math.max(1, parseInt(document.getElementById('draw-count').value) || 1);
+            const excludeDup = document.getElementById('exclude-duplicate-winners').checked;
+
+            // 建立抽獎券池（每筆有效訂單 = 1 張券）
+            const ticketPool = validOrders.map(o => ({
+                key: `${o.nickname}_${o.phone}`,
+                nickname: o.nickname,
+                phone: o.phone,
+                orderId: o.id
+            }));
+
+            const uniqueKeys = new Set(ticketPool.map(t => t.key));
+            if (excludeDup && drawCount > uniqueKeys.size) {
+                showToast(`目前不重複熟客僅有 ${uniqueKeys.size} 位，請調低抽出人數！`);
+                return;
+            }
+
+            isDrawing = true;
+            const btn = document.getElementById('btn-start-draw');
+            const displayBox = document.getElementById('slot-machine-display');
+            const rollingText = document.getElementById('slot-rolling-text');
+            const resultBox = document.getElementById('winners-result-box');
+
+            btn.disabled = true;
+            btn.classList.add('opacity-60');
+            displayBox.classList.add('slot-glow');
+            resultBox.classList.add('hidden');
+
+            let ticks = 0;
+            const maxTicks = 28;
+            const timer = setInterval(() => {
+                ticks++;
+                const randTicket = ticketPool[Math.floor(Math.random() * ticketPool.length)];
+                rollingText.textContent = `🎟️ ${randTicket.nickname} (${randTicket.phone})`;
+                playTickSound(420 + ticks * 12);
+
+                if (ticks >= maxTicks) {
+                    clearInterval(timer);
+                    isDrawing = false;
+                    btn.disabled = false;
+                    btn.classList.remove('opacity-60');
+                    displayBox.classList.remove('slot-glow');
+
+                    // 抽出最終得獎者
+                    let pool = [...ticketPool];
+                    const winners = [];
+                    while (winners.length < drawCount && pool.length > 0) {
+                        const idx = Math.floor(Math.random() * pool.length);
+                        const chosen = pool[idx];
+                        const totalTicketsForPerson = ticketPool.filter(t => t.key === chosen.key).length;
+                        winners.push({ ...chosen, ticketCount: totalTicketsForPerson });
+
+                        if (excludeDup) {
+                            pool = pool.filter(t => t.key !== chosen.key);
+                        } else {
+                            pool.splice(idx, 1);
+                        }
+                    }
+
+                    state.lastWinners = winners;
+                    rollingText.textContent = `🎊 恭喜 ${winners.map(w => w.nickname).join('、')} 中獎！`;
+                    renderWinnersCards(winners);
+                    playWinSound();
+                }
+            }, 75);
+        }
+
+        function renderWinnersCards(winners) {
+            const resultBox = document.getElementById('winners-result-box');
+            const cardsContainer = document.getElementById('winners-cards');
+            const prizeName = document.getElementById('draw-prize').value.trim() || '招牌半鴨兩吃一份';
+
+            cardsContainer.innerHTML = winners.map((w, idx) => `
+                <div class="bg-stone-900/90 border border-amber-400/60 rounded-2xl p-3.5 text-center shadow">
+                    <span class="inline-block px-2 py-0.5 rounded-full bg-amber-400 text-stone-950 text-[11px] font-black mb-1">幸運得主 #${idx + 1}</span>
+                    <div class="text-base font-black text-white">${w.nickname}</div>
+                    <div class="text-xs font-mono text-amber-300 mt-0.5">手機末三碼：${w.phone}</div>
+                    <div class="text-[11px] text-stone-400 mt-1">本月持有 ${w.ticketCount} 張抽獎券</div>
+                    <div class="text-xs font-bold text-amber-200 mt-1.5 pt-1.5 border-t border-white/10">🎁 ${prizeName}</div>
+                </div>
+            `).join('');
+
+            resultBox.classList.remove('hidden');
+        }
+
+        function copyWinnersAnnouncement() {
+            if (!state.lastWinners || state.lastWinners.length === 0) return;
+            const monthVal = document.getElementById('month-filter').value;
+            const prizeName = document.getElementById('draw-prize').value.trim() || '招牌半鴨兩吃一份';
+            const lines = state.lastWinners.map((w, idx) =>
+                `🏅 第 ${idx + 1} 位：${w.nickname}（手機末三碼 ${w.phone}）｜本月下單 ${w.ticketCount} 次`
+            );
+
+            const text = [
+                `🎉【ㄚ昇烤鵝烤鴨餐車・${monthVal} 月底熟客抽獎開獎啦！】🎉`,
+                `感謝各位雙北＆桃園吃貨熟客的支持！本月抽出 ${state.lastWinners.length} 位幸運兒，免費贈送【${prizeName}】：`,
+                ``,
+                ...lines,
+                ``,
+                `💡 請以上得獎熟客私訊老闆預約下次取餐場次兌換喔！下個月繼續買烤鴨累積抽獎券吧 🔥`
+            ].join('\n');
+
+            copyTextToClipboard(text, '已複製得獎名單公告，可直接貼到 LINE 社群！');
+        }
+
+        function exportCSV() {
+            const monthOrders = getFilteredMonthOrders();
+            if (monthOrders.length === 0) {
+                showToast('此月份沒有訂單可匯出！');
+                return;
+            }
+            const headers = ['訂單編號', '下單時間', '統計月份', '熟客暱稱', '手機末三碼', '取餐場次', '預計取餐時間', '餐點明細', '辣度', '總金額', '備註', '訂單狀態'];
+            const rows = monthOrders.map(o => {
+                const itemsStr = (o.items || []).map(i => `${i.name}x${i.qty}`).join(' / ');
+                return [
+                    o.id, o.date, o.month, o.nickname, o.phone,
+                    o.location, o.pickupTime, itemsStr, o.spice, o.total, o.note || '', o.status
+                ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+            });
+
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const monthVal = document.getElementById('month-filter').value;
+            a.href = url;
+            a.download = `ㄚ昇烤鴨預購訂單_${monthVal}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('已匯出 Excel (CSV) 報表！');
+        }
+
+        // ==========================================
+        // 6. 後台：場次排程管理、菜單照片與時段設定
+        // ==========================================
+        function renderAdminSettings() {
+            const cfg = state.timeConfig || DEFAULT_TIME_CONFIG;
+
+            // 渲染巡迴場次列表（支援修改營業日期、地點、當日專屬訂購時間、狀態與刪除）
+            const locList = document.getElementById('admin-locations-list');
+            if (locList) {
+                const sorted = [...state.schedules].sort((a, b) => a.date.localeCompare(b.date));
+                locList.innerHTML = sorted.map(s => {
+                    const prefix = formatSchedulePrefix(s.date);
+                    const isWknd = isWeekendDate(s.date);
+                    const hasCustom = !!(s.startTime && s.endTime);
+                    const dispStart = hasCustom ? s.startTime : (isWknd ? cfg.weekendStart : cfg.weekdayStart);
+                    const dispEnd = hasCustom ? s.endTime : (isWknd ? cfg.weekendEnd : cfg.weekdayEnd);
+
+                    return `
+                        <div class="bg-stone-50 p-3.5 rounded-2xl border border-stone-200 space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <input type="date" value="${s.date}"
+                                        onchange="updateScheduleDate('${s.id}', this.value)"
+                                        class="px-2.5 py-1.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm font-black text-roast-red">
+                                    <span class="text-xs font-black px-2 py-1 rounded-lg ${isWknd ? 'bg-red-100 text-roast-red' : 'bg-amber-100 text-amber-900'}">${prefix}</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <select onchange="updateScheduleStatus('${s.id}', this.value)"
+                                        class="px-2.5 py-1.5 rounded-xl border border-stone-300 bg-white text-xs font-black text-stone-800">
+                                        <option value="可預購" ${s.status === '可預購' ? 'selected' : ''}>可預購</option>
+                                        <option value="即將開放" ${s.status === '即將開放' ? 'selected' : ''}>即將開放</option>
+                                        <option value="已售完" ${s.status === '已售完' ? 'selected' : ''}>已售完</option>
+                                        <option value="公休" ${s.status === '公休' ? 'selected' : ''}>公休</option>
+                                        <option value="已結束" ${s.status === '已結束' ? 'selected' : ''}>已結束</option>
+                                    </select>
+                                    <button onclick="removeScheduleItem('${s.id}')" class="px-2.5 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold">刪除</button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <input type="text" value="${s.place.replace(/"/g, '&quot;')}"
+                                    onchange="updateSchedulePlace('${s.id}', this.value)"
+                                    class="w-full px-3 py-1.5 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm font-bold text-stone-800">
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-stone-200/80 text-xs">
+                                <div class="flex items-center gap-1.5 font-bold text-stone-600">
+                                    <span>⏰ 當日訂購時間：</span>
+                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-black ${hasCustom ? 'bg-purple-100 text-purple-800' : 'bg-stone-100 text-stone-500'}">
+                                        ${hasCustom ? '已自訂特調' : (isWknd ? '預設假日' : '預設平日')}
+                                    </span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <input type="time" value="${dispStart}"
+                                        onchange="updateScheduleTime('${s.id}', 'start', this.value)"
+                                        class="px-2 py-1 rounded-lg border border-stone-300 bg-stone-50 text-xs font-bold">
+                                    <span class="text-stone-400 font-bold">～</span>
+                                    <input type="time" value="${dispEnd}"
+                                        onchange="updateScheduleTime('${s.id}', 'end', this.value)"
+                                        class="px-2 py-1 rounded-lg border border-stone-300 bg-stone-50 text-xs font-bold">
+                                    ${hasCustom ? `<button type="button" onclick="resetScheduleTime('${s.id}')" class="px-2 py-1 rounded-lg bg-stone-200 hover:bg-stone-300 text-stone-700 text-[11px] font-bold">恢復預設</button>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 渲染菜單管理列表（含縮圖預覽與更換圖片網址）
+            const menuList = document.getElementById('admin-menu-list');
+            if (menuList) {
+                menuList.innerHTML = state.menu.map((m, idx) => {
+                    const imgUrl = resolveMenuImage(m);
+                    const fallbackUrl = getMenuFallbackImg(m.name);
+                    return `
+                        <div class="bg-stone-50 p-3 rounded-xl border border-stone-200 text-sm space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    <img src="${imgUrl}" alt="${m.name}"
+                                        onerror="this.onerror=null;this.src='${fallbackUrl}';"
+                                        class="w-11 h-11 rounded-lg object-cover border border-amber-200 shrink-0 bg-amber-100">
+                                    <div class="min-w-0">
+                                        <span class="font-bold text-stone-800 block truncate">${m.name}</span>
+                                        <span class="text-xs font-black text-roast-red">$${m.price}</span>
+                                    </div>
+                                </div>
+                                <button onclick="removeMenuItem(${idx})" class="text-red-500 hover:text-red-700 text-xs font-bold shrink-0 px-2 py-1">刪除</button>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] font-bold text-stone-500 shrink-0">照片網址：</span>
+                                <input type="text" value="${(m.img || '').replace(/"/g, '&quot;')}"
+                                    onchange="updateMenuItemImage(${idx}, this.value)"
+                                    placeholder="貼上餐點照片網址 (https://...)"
+                                    class="w-full px-2.5 py-1 rounded-lg border border-stone-300 bg-white text-xs text-stone-700 focus:outline-none focus:border-amber-500">
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // 同步預設平假日營業取餐時段設定值
+            const wdStart = document.getElementById('cfg-weekday-start');
+            const wdEnd = document.getElementById('cfg-weekday-end');
+            const weStart = document.getElementById('cfg-weekend-start');
+            const weEnd = document.getElementById('cfg-weekend-end');
+            const intervalEl = document.getElementById('cfg-time-interval');
+            if (wdStart) wdStart.value = cfg.weekdayStart;
+            if (wdEnd) wdEnd.value = cfg.weekdayEnd;
+            if (weStart) weStart.value = cfg.weekendStart;
+            if (weEnd) weEnd.value = cfg.weekendEnd;
+            if (intervalEl) intervalEl.value = String(cfg.interval || 15);
+        }
+
+        function syncNewSchedDefaultTime() {
+            const dateVal = document.getElementById('new-sched-date').value;
+            if (!dateVal) return;
+            const cfg = state.timeConfig || DEFAULT_TIME_CONFIG;
+            const isWknd = isWeekendDate(dateVal);
+            document.getElementById('new-sched-start').value = isWknd ? cfg.weekendStart : cfg.weekdayStart;
+            document.getElementById('new-sched-end').value = isWknd ? cfg.weekendEnd : cfg.weekdayEnd;
+        }
+
+        function clearNewSchedTime() {
+            document.getElementById('new-sched-start').value = '';
+            document.getElementById('new-sched-end').value = '';
+        }
+
+        function addScheduleItem() {
+            const dateInput = document.getElementById('new-sched-date');
+            const placeInput = document.getElementById('new-sched-place');
+            const statusInput = document.getElementById('new-sched-status');
+            const startInput = document.getElementById('new-sched-start');
+            const endInput = document.getElementById('new-sched-end');
+
+            const dateVal = dateInput.value;
+            const placeVal = placeInput.value.trim();
+            const statusVal = statusInput.value;
+            const startVal = startInput ? startInput.value : '';
+            const endVal = endInput ? endInput.value : '';
+
+            if (!dateVal || !placeVal) {
+                showToast('請選擇擺攤日期並填寫地點名稱！');
+                return;
+            }
+            if ((startVal && !endVal) || (!startVal && endVal)) {
+                showToast('請完整填寫當日訂購的開始與結束時間，或按「清空用預設」！');
+                return;
+            }
+            if (startVal && endVal && startVal >= endVal) {
+                showToast('結束時間必須晚於開始時間喔！');
+                return;
+            }
+
+            const newItem = {
+                id: 'sc_' + Date.now(),
+                date: dateVal,
+                place: placeVal,
+                status: statusVal
+            };
+            if (startVal && endVal) {
+                newItem.startTime = startVal;
+                newItem.endTime = endVal;
+            }
+
+            state.schedules.push(newItem);
+            localStorage.setItem(STORAGE_KEYS.SCHEDULES, JSON.stringify(state.schedules));
+            placeInput.value = '';
+            initScheduleMonthSelect();
+            renderScheduleBoard();
+            renderOrderPage();
+            renderAdminSettings();
+            showToast(`已新增場次：${formatSchedulePrefix(dateVal)} ${placeVal}`);
+        }
+
+        function updateScheduleTime(schedId, bound, newTime) {
+            if (!newTime) return;
+            const item = state.schedules.find(s => s.id === schedId);
+            if (!item) return;
+            const cfg = state.timeConfig || DEFAULT_TIME_CONFIG;
+            const isWknd = isWeekendDate(item.date);
+            const curStart = item.startTime || (isWknd ? cfg.weekendStart : cfg.weekdayStart);
+            const curEnd = item.endTime || (isWknd ? cfg.weekendEnd : cfg.weekdayEnd);
+
+            const nextStart = bound === 'start' ? newTime : curStart;
+            const nextEnd = bound === 'end' ? newTime : curEnd;
+
+            if (nextStart >= nextEnd) {
+                showToast('結束時間必須晚於開始時間！');
+                renderAdminSettings();
+                return;
+            }
+
+            item.startTime = nextStart;
+            item.endTime = nextEnd;
+            localStorage.setItem(STORAGE_KEYS.SCHEDULES, JSON.stringify(state.schedules));
+            renderOrderPage();
+            renderAdminSettings();
+            showToast(`已更新當日訂購時間為 ${nextStart}～${nextEnd}！`);
+        }
+
+        function resetScheduleTime(schedId) {
+            const item = state.schedules.find(s => s.id === schedId);
+            if (!item) return;
+            delete item.startTime;
+            delete item.endTime;
+            localStorage.setItem(STORAGE_KEYS.SCHEDULES, JSON.stringify(state.schedules));
+            renderOrderPage();
+            renderAdminSettings();
+            showToast('已恢復為預設平／假日訂購時間！');
+        }
+
+        function saveTimeConfig() {
+            const weekdayStart = document.getElementById('cfg-weekday-start').value;
+            const weekdayEnd = document.getElementById('cfg-weekday-end').value;
+            const weekendStart = document.getElementById('cfg-weekend-start').value;
+            const weekendEnd = document.getElementById('cfg-weekend-end').value;
+            const interval = parseInt(document.getElementById('cfg-time-interval').value) || 15;
+
+            if (!weekdayStart || !weekdayEnd || !weekendStart || !weekendEnd) {
+                showToast('請完整填寫平日與假日的營業起迄時間！');
+                return;
+            }
+            if (weekdayStart >= weekdayEnd || weekendStart >= weekendEnd) {
+                showToast('結束時間必須晚於開始時間喔！');
+                return;
+            }
+
+            state.timeConfig = { weekdayStart, weekdayEnd, weekendStart, weekendEnd, interval };
+            localStorage.setItem(STORAGE_KEYS.TIME_CONFIG, JSON.stringify(state.timeConfig));
+            renderOrderPage();
+            showToast('已更新營業取餐時段，前台已即時生效！');
+        }
+
+        function resetTimeConfig() {
+            state.timeConfig = { ...DEFAULT_TIME_CONFIG };
+            localStorage.setItem(STORAGE_KEYS.TIME_CONFIG, JSON.stringify(state.timeConfig));
+            renderAdminSettings();
+            renderOrderPage();
+            showToast('已還原為預設時段（平日 15:30-19:00 / 六日 11:00-19:00）！');
+        }
+
+        function updateScheduleStatus(schedId, newStatus) {
+            const item = state.schedules.find(s => s.id === schedId);
+            if (item) {
+                item.status = newStatus;
+                localStorage.setItem(STORAGE_KEYS.SCHEDULES, JSON.stringify(state.schedules));
+                renderScheduleBoard();
+                renderOrderPage();
+                showToast(`已更新場次狀態為【${newStatus}】`);
+            }
+        }
+
+        function updateScheduleDate(schedId, newDate) {
+            if (!newDate) return;
+            const item = state.schedules.find(s => s.id === schedId);
+            if (item) {
+                item.date = newDate;
+                localStorage.setItem(STORAGE_KEYS.SCHEDULES, JSON.stringify(state.schedules));
+                initScheduleMonthSelect();
+                renderScheduleBoard();
+                renderOrderPage();
+                renderAdminSettings();
+                showToast(`已更新營業日期為 ${formatSchedulePrefix(newDate)}！`);
+            }
+        }
+
+        function updateSchedulePlace(schedId, newPlace) {
+            const trimmed = newPlace.trim();
+            if (!trimmed) return;
+            const item = state.schedules.find(s => s.id === schedId);
+            if (item) {
+                item.place = trimmed;
+                localStorage.setItem(STORAGE_KEYS.SCHEDULES, JSON.stringify(state.schedules));
+                renderScheduleBoard();
+                renderOrderPage();
+                showToast('已更新場次地點名稱！');
+            }
+        }
+
+        function removeScheduleItem(schedId) {
+            if (state.schedules.length <= 1) {
+                showToast('至少需保留一個巡迴場次！');
+                return;
+            }
+            state.schedules = state.schedules.filter(s => s.id !== schedId);
+            localStorage.setItem(STORAGE_KEYS.SCHEDULES, JSON.stringify(state.schedules));
+            initScheduleMonthSelect();
+            renderScheduleBoard();
+            renderOrderPage();
+            renderAdminSettings();
+            showToast('已刪除該巡迴場次');
+        }
+
+        function resetDefaultSchedule() {
+            state.schedules = [...DEFAULT_SCHEDULES];
+            localStorage.setItem(STORAGE_KEYS.SCHEDULES, JSON.stringify(state.schedules));
+            initScheduleMonthSelect();
+            renderScheduleBoard();
+            renderOrderPage();
+            renderAdminSettings();
+            showToast('已還原為預設整月巡迴擺攤表！');
+        }
+
+        function addLocation() {
+            const input = document.getElementById('new-location-input');
+            const val = input.value.trim();
+            if (!val) return;
+            state.locations.push(val);
+            localStorage.setItem(STORAGE_KEYS.LOCATIONS, JSON.stringify(state.locations));
+            input.value = '';
+            renderAdminSettings();
+            renderOrderPage();
+            showToast('已新增擺攤場次！');
+        }
+
+        function removeLocation(idx) {
+            if (state.locations.length <= 1) {
+                showToast('至少需保留一個擺攤場次！');
+                return;
+            }
+            state.locations.splice(idx, 1);
+            localStorage.setItem(STORAGE_KEYS.LOCATIONS, JSON.stringify(state.locations));
+            renderAdminSettings();
+            renderOrderPage();
+        }
+
+        function addMenuItem() {
+            const nameInput = document.getElementById('new-menu-name');
+            const priceInput = document.getElementById('new-menu-price');
+            const imgInput = document.getElementById('new-menu-img');
+            const name = nameInput.value.trim();
+            const price = parseInt(priceInput.value);
+            const img = imgInput ? imgInput.value.trim() : '';
+
+            if (!name || isNaN(price) || price <= 0) {
+                showToast('請輸入正確的品項名稱與價格！');
+                return;
+            }
+
+            state.menu.push({
+                id: 'm_' + Date.now(),
+                name,
+                desc: '餐車精選美味',
+                price,
+                img: img || getMenuFallbackImg(name)
+            });
+            localStorage.setItem(STORAGE_KEYS.MENU, JSON.stringify(state.menu));
+            nameInput.value = '';
+            priceInput.value = '';
+            if (imgInput) imgInput.value = '';
+            renderAdminSettings();
+            renderOrderPage();
+            showToast('已新增菜單品項！');
+        }
+
+        function updateMenuItemImage(idx, newUrl) {
+            if (!state.menu[idx]) return;
+            state.menu[idx].img = newUrl.trim();
+            localStorage.setItem(STORAGE_KEYS.MENU, JSON.stringify(state.menu));
+            renderAdminSettings();
+            renderOrderPage();
+            showToast('已更新餐點照片！');
+        }
+
+        function removeMenuItem(idx) {
+            if (state.menu.length <= 1) {
+                showToast('至少需保留一個菜單品項！');
+                return;
+            }
+            state.menu.splice(idx, 1);
+            localStorage.setItem(STORAGE_KEYS.MENU, JSON.stringify(state.menu));
+            renderAdminSettings();
+            renderOrderPage();
+        }
+
+        function changeAdminPassword() {
+            const newPwd = document.getElementById('new-admin-pwd').value.trim();
+            if (newPwd.length < 4) {
+                showToast('密碼長度請至少設定 4 碼！');
+                return;
+            }
+            state.adminPassword = newPwd;
+            localStorage.setItem(STORAGE_KEYS.PASSWORD, newPwd);
+            document.getElementById('new-admin-pwd').value = '';
+            showToast('後台密碼已更新成功！');
+        }
+
+        // 初始化頁面
+        window.onload = function() {
+            const newDateInput = document.getElementById('new-sched-date');
+            if (newDateInput) {
+                newDateInput.value = '2026-12-15';
+                syncNewSchedDefaultTime();
+            }
+            initScheduleMonthSelect();
+            renderScheduleBoard();
+            renderOrderPage();
+        };
+    </script>
+</body>
+</html>
